@@ -1,0 +1,51 @@
+#!/bin/bash
+
+# Check if a command or test name is provided
+if [ -z "$1" ]; then
+    echo "Usage:"
+    echo "====================================================================="
+    echo "  [BATCH MODE]"
+    echo "  ./run <test_name>        - Run simulation in terminal only"
+    echo ""
+    echo "  [GUI MODE]"
+    echo "  ./run gui <test_name>    - Run simulation directly in Questasim GUI"
+    echo ""
+    echo "  [HYBRID MODE]"
+    echo "  ./run both <test_name>   - Run in terminal, then automatically open waves"
+    echo ""
+    echo "  [OTHER]"
+    echo "  ./run regression         - Run all tests in batch mode"
+    echo "  ./run cov                - Open merged regression coverage in Questasim GUI"
+    echo "  ./run waves <test_name>  - View waveforms of a previous run"
+    echo "====================================================================="
+    exit 1
+fi
+
+CMD=$1
+
+if [ "$CMD" == "regression" ]; then
+    make regression
+elif [ "$CMD" == "cov" ]; then
+    make view_cov
+elif [ "$CMD" == "gui" ]; then
+    if [ -z "$2" ]; then
+        echo "Error: Please provide a test name (e.g., ./run gui apb_test_wr)"
+        exit 1
+    fi
+    make gui TEST=$2
+elif [ "$CMD" == "waves" ]; then
+    if [ -z "$2" ]; then
+        echo "Error: Please provide a test name (e.g., ./run waves apb_test_wr)"
+        exit 1
+    fi
+    make view TEST=$2
+elif [ "$CMD" == "both" ]; then
+    if [ -z "$2" ]; then
+        echo "Error: Please provide a test name (e.g., ./run both apb_test_wr)"
+        exit 1
+    fi
+    make run TEST=$2
+    make view TEST=$2
+else
+    make run TEST=$CMD
+fi
